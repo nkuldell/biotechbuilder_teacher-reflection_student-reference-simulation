@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Reference Call — BioTechBuilder Teacher Reflection</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --cream: #F7F4EE;
+    --ink: #1A1814;
+    --ink-light: #6B6760;
+    --ink-faint: #C4C0B8;
+    --green: #1D6B4E;
+    --green-light: #E8F3EE;
+    --green-mid: #2D8F68;
+    --red: #9B3022;
+    --red-light: #F5EAE7;
+    --red-mid: #C4402C;
+    --border: rgba(26,24,20,0.12);
+    --border-strong: rgba(26,24,20,0.25);
+    /* module colors matching Teachers Guide */
+    --lab-skills: #0099CC;
+    --lab-skills-light: #E6F5FB;
+    --foundations: #8B3FA8;
+    --foundations-light: #F3EAF7;
+    --applications: #E07820;
+    --applications-light: #FDF0E4;
+  }
+  html { font-size: 16px; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); min-height: 100vh; line-height: 1.6; }
+
+  .site-header { background: var(--ink); color: var(--cream); padding: 2.5rem 2rem 2rem; text-align: center; }
+  .site-header .eyebrow { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 0.75rem; }
+  .site-header h1 { font-family: 'DM Serif Display', serif; font-size: clamp(2rem,5vw,3rem); font-weight: 400; line-height: 1.1; color: var(--cream); margin-bottom: 0.75rem; }
+  .site-header h1 em { font-style: italic; }
+  .site-header .subtitle { font-size: 15px; color: var(--ink-faint); max-width: 520px; margin: 0 auto; font-weight: 300; line-height: 1.6; }
+
+  .progress-strip { background: rgba(255,255,255,0.08); height: 3px; }
+  .progress-fill { height: 100%; background: var(--green-mid); transition: width 0.4s ease; width: 0%; }
+
+  .container { max-width: 780px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  .phase { display: none; }
+  .phase.visible { display: block; }
+
+  /* SETUP */
+  .setup-intro { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 2rem; margin-bottom: 1.5rem; }
+  .setup-intro p { font-size: 15px; color: var(--ink-light); line-height: 1.7; }
+  .setup-intro p + p { margin-top: 0.75rem; }
+  .setup-intro strong { color: var(--ink); font-weight: 500; }
+  .student-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+  @media(max-width:520px){.student-cards{grid-template-columns:1fr;}}
+  .student-card { background: white; border-radius: 12px; padding: 1.5rem; border: 1.5px solid var(--border); }
+  .student-card.card-a { border-color: rgba(29,107,78,0.3); }
+  .student-card.card-b { border-color: rgba(155,48,34,0.3); }
+  .avatar { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 500; margin-bottom: 0.75rem; }
+  .avatar-a { background: var(--green-light); color: var(--green); }
+  .avatar-b { background: var(--red-light); color: var(--red); }
+  .card-label { font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 2px; }
+  .card-desc { font-size: 12px; color: var(--ink-light); margin-bottom: 1rem; line-height: 1.5; }
+  .name-input { width: 100%; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--cream); color: var(--ink); font-family: 'DM Sans', sans-serif; font-size: 14px; padding: 9px 12px; }
+  .name-input:focus { outline: none; border-color: var(--ink); }
+  .privacy-note { font-size: 12px; color: var(--ink-faint); text-align: center; margin-bottom: 1.5rem; }
+
+  .btn-primary { display: block; width: 100%; padding: 14px; background: var(--ink); color: var(--cream); border: none; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer; letter-spacing: 0.02em; transition: opacity 0.15s; }
+  .btn-primary:hover { opacity: 0.85; }
+
+  /* RATING */
+  .rating-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem; }
+  .student-tabs { display: flex; gap: 6px; }
+  .tab { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 8px; border: 1.5px solid var(--border); background: white; font-family: 'DM Sans', sans-serif; font-size: 13px; cursor: pointer; color: var(--ink-light); transition: all 0.15s; }
+  .tab .tab-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-faint); }
+  .tab.active-a { background: var(--green-light); border-color: var(--green-mid); color: var(--green); font-weight: 500; }
+  .tab.active-a .tab-dot { background: var(--green-mid); }
+  .tab.active-b { background: var(--red-light); border-color: var(--red-mid); color: var(--red); font-weight: 500; }
+  .tab.active-b .tab-dot { background: var(--red-mid); }
+  .tab .check { display: none; font-size: 11px; }
+  .tab.done .check { display: inline; }
+  .progress-info { font-size: 12px; color: var(--ink-light); }
+
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; background: white; border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin-bottom: 1.25rem; align-items: center; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--ink-light); }
+  .legend-pip { width: 9px; height: 9px; border-radius: 50%; }
+
+  .cat-label { font-size: 10px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); padding: 14px 0 6px; border-bottom: 1px solid var(--border); }
+  .q-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .q-row:last-child { border-bottom: none; }
+  .q-num { font-size: 10px; color: var(--ink-faint); min-width: 16px; text-align: right; flex-shrink: 0; }
+  .q-text { font-size: 13px; color: var(--ink); flex: 1; line-height: 1.5; }
+  .q-btns { display: flex; gap: 3px; flex-shrink: 0; }
+  .q-btn { width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border-strong); background: white; font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 500; cursor: pointer; color: var(--ink-light); transition: all 0.1s; display: flex; align-items: center; justify-content: center; }
+  .q-btn:hover { background: var(--cream); }
+  .q-btn.s-A { background: #1D6B4E; border-color: #1D6B4E; color: white; }
+  .q-btn.s-O { background: #4A8C3F; border-color: #4A8C3F; color: white; }
+  .q-btn.s-S { background: #B87A10; border-color: #B87A10; color: white; }
+  .q-btn.s-R { background: #C4402C; border-color: #C4402C; color: white; }
+  .q-btn.s-N { background: #C4C0B8; border-color: #C4C0B8; color: white; }
+
+  .rating-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border); flex-wrap: wrap; gap: 0.75rem; }
+  .count-display { font-size: 12px; color: var(--ink-light); line-height: 1.6; }
+  .btn-results { padding: 10px 24px; background: var(--ink); color: var(--cream); border: none; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: opacity 0.15s; }
+  .btn-results:hover { opacity: 0.85; }
+
+  /* RESULTS */
+  .results-back { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-light); background: none; border: none; cursor: pointer; padding: 0; margin-bottom: 1.5rem; font-family: 'DM Sans', sans-serif; }
+  .results-back:hover { color: var(--ink); }
+  .results-title { font-family: 'DM Serif Display', serif; font-size: 1.75rem; font-weight: 400; color: var(--ink); margin-bottom: 1.5rem; line-height: 1.2; }
+  .score-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+  @media(max-width:480px){.score-cards{grid-template-columns:1fr;}}
+  .score-card { background: white; border-radius: 12px; padding: 1.25rem 1.5rem; border: 1.5px solid var(--border); text-align: center; }
+  .score-card.card-a { border-color: rgba(29,107,78,0.3); }
+  .score-card.card-b { border-color: rgba(155,48,34,0.3); }
+  .score-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; margin: 0 auto 8px; }
+  .score-name { font-size: 14px; font-weight: 500; color: var(--ink); margin-bottom: 8px; }
+  .score-big { font-family: 'DM Serif Display', serif; font-size: 2.5rem; line-height: 1; margin-bottom: 4px; }
+  .score-sub { font-size: 11px; color: var(--ink-faint); }
+  .score-not-obs { font-size: 11px; color: var(--ink-faint); margin-top: 4px; }
+
+  .section-label { font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); margin: 1.75rem 0 0.75rem; }
+  .cat-bars { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 1.5rem; }
+  .cat-bar-row { margin-bottom: 16px; }
+  .cat-bar-row:last-child { margin-bottom: 0; }
+  .cat-bar-meta { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
+  .cat-bar-name { color: var(--ink); font-weight: 500; }
+  .cat-bar-scores { color: var(--ink-light); }
+  .bar-track { height: 5px; background: var(--cream); border-radius: 3px; overflow: hidden; margin-bottom: 3px; }
+  .bar-fill { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+
+  /* Gap panel */
+  .gap-panel { margin-top: 10px; background: var(--cream); border-radius: 8px; padding: 12px 14px; border: 1px solid var(--border); }
+  .gap-panel-title { font-size: 11px; font-weight: 500; color: var(--ink-light); letter-spacing: 0.05em; margin-bottom: 10px; text-transform: uppercase; }
+  .gap-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media(max-width:500px){.gap-cols{grid-template-columns:1fr;}}
+  .gap-col-label { font-size: 11px; font-weight: 500; margin-bottom: 5px; }
+  .gap-col-text { font-size: 12px; color: var(--ink-light); line-height: 1.6; font-style: italic; }
+
+  .diff-section { background: white; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .diff-header { padding: 10px 16px; background: var(--cream); border-bottom: 1px solid var(--border); font-size: 12px; display: flex; gap: 10px; justify-content: flex-end; }
+  .diff-header-badge { font-size: 11px; font-weight: 500; padding: 2px 10px; border-radius: 20px; }
+  .diff-row { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .diff-row:last-child { border-bottom: none; }
+  .diff-text { flex: 1; color: var(--ink); line-height: 1.4; }
+  .diff-val { font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: 20px; min-width: 60px; text-align: center; flex-shrink: 0; }
+  .val-A { background: #E8F3EE; color: #1D6B4E; }
+  .val-O { background: #EEF5E6; color: #4A8C3F; }
+  .val-S { background: #FBF3E3; color: #B87A10; }
+  .val-R { background: #F5EAE7; color: #C4402C; }
+  .val-N { background: #F0EFE9; color: #8B8880; }
+
+  .insight-box { border-left: 3px solid var(--ink); padding: 1rem 1.25rem; background: white; border-radius: 0 10px 10px 0; margin: 0.5rem 0 1.5rem; }
+  .insight-box p { font-size: 14px; line-height: 1.7; color: var(--ink); }
+  .insight-box p + p { margin-top: 0.6rem; }
+  .insight-box em { font-family: 'DM Serif Display', serif; font-style: italic; font-size: 15px; }
+
+  .shared-low { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 1.5rem; margin-top: 0.5rem; }
+  .shared-low-title { font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 10px; }
+  .tag-both-low { display: inline-block; font-size: 11px; padding: 4px 10px; border-radius: 20px; margin: 2px; background: #FBF3E3; color: #8B5A0A; }
+
+  /* REFLECTION SCREEN */
+  .reflection-intro { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
+  .reflection-intro p { font-size: 14px; color: var(--ink-light); line-height: 1.7; }
+  .reflection-intro p + p { margin-top: 0.6rem; }
+  .reflection-intro strong { color: var(--ink); font-weight: 500; }
+
+  .reflection-section { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.25rem; }
+  .reflection-section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .reflection-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; }
+  .reflection-name { font-size: 15px; font-weight: 500; color: var(--ink); }
+  .reflection-prompt { font-size: 13px; color: var(--ink-light); margin-bottom: 1rem; line-height: 1.5; }
+  .tags-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem; }
+
+  .rtag {
+    display: flex; align-items: flex-start; gap: 8px;
+    background: var(--cream); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 12px;
+    cursor: pointer; transition: all 0.15s;
+    font-size: 12px; color: var(--ink-light); line-height: 1.5;
+    width: 100%;
+  }
+  .rtag:hover { background: white; border-color: var(--border-strong); }
+  .rtag.selected { background: white; border-color: var(--ink); color: var(--ink); }
+  .rtag .rtag-check { font-size: 14px; flex-shrink: 0; margin-top: 1px; color: var(--ink-faint); }
+  .rtag.selected .rtag-check { color: var(--ink); }
+  .rtag-body { flex: 1; }
+  .rtag-text { display: block; }
+  .module-badge {
+    display: inline-block; font-size: 9px; font-weight: 500;
+    padding: 2px 7px; border-radius: 20px; letter-spacing: 0.04em;
+    margin-top: 4px; text-transform: uppercase;
+  }
+  .badge-lab-skills { background: var(--lab-skills-light); color: var(--lab-skills); }
+  .badge-foundations { background: var(--foundations-light); color: var(--foundations); }
+  .badge-applications { background: var(--applications-light); color: var(--applications); }
+
+  .reflection-textarea {
+    width: 100%; border: 1px solid var(--border-strong); border-radius: 8px;
+    background: var(--cream); color: var(--ink); font-family: 'DM Sans', sans-serif;
+    font-size: 13px; padding: 10px 12px; resize: vertical; min-height: 80px; line-height: 1.6;
+  }
+  .reflection-textarea:focus { outline: none; border-color: var(--ink); }
+  .reflection-textarea::placeholder { color: var(--ink-faint); }
+
+  .module-legend { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+  .module-legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-light); }
+
+  .print-note { margin-top: 2rem; padding: 1rem 1.25rem; background: white; border: 1px solid var(--border); border-radius: 8px; font-size: 12px; color: var(--ink-light); text-align: center; line-height: 1.6; }
+
+  .btn-secondary { display: block; width: 100%; padding: 12px; background: white; color: var(--ink); border: 1.5px solid var(--border-strong); border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.15s; margin-bottom: 0.75rem; }
+  .btn-secondary:hover { background: var(--cream); }
+
+  @media print {
+    body { background: white; }
+    .site-header { background: var(--ink) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .btn-primary, .btn-results, .results-back, .btn-secondary { display: none; }
+    .phase { display: block !important; }
+    #phase-setup, #phase-rating { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="eyebrow">BioTechBuilder · Teacher Reflection Tool</div>
+  <h1>The <em>Reference Call</em></h1>
+  <p class="subtitle">We all want our students to be prepared for their future. Matching what we teach to the outcomes employers seek can put them first in line.</p>
+</header>
+<div class="progress-strip"><div class="progress-fill" id="progress-fill"></div></div>
+
+<main class="container">
+
+  <!-- PHASE 1: SETUP -->
+  <div class="phase visible" id="phase-setup">
+    <div class="setup-intro">
+      <p>When an employer calls to check a reference, they're not asking about grades. They're asking about <strong>character, initiative, communication, and judgment</strong> — and the answers they get will determine who gets hired.</p>
+      <p>In this activity, you'll complete an online reference scorecard for a fictional job opening — rating two of your real students as candidates. One is among your strongest students. The other is someone you'd hesitate to recommend. Enter their names below to begin — they stay on your screen only and are never shared.</p>
+    </div>
+    <div class="student-cards">
+      <div class="student-card card-a">
+        <div class="avatar avatar-a" id="init-a">A</div>
+        <div class="card-label">Student A</div>
+        <div class="card-desc">You'd call back immediately — you'd be enthusiastic</div>
+        <input class="name-input" id="name-a" placeholder="First name or initials" oninput="updateAvatar('a')" />
+      </div>
+      <div class="student-card card-b">
+        <div class="avatar avatar-b" id="init-b">B</div>
+        <div class="card-label">Student B</div>
+        <div class="card-desc">You'd hesitate — or quietly hope they list someone else</div>
+        <input class="name-input" id="name-b" placeholder="First name or initials" oninput="updateAvatar('b')" />
+      </div>
+    </div>
+    <button class="btn-primary" onclick="startRating()">Start rating →</button>
+  </div>
+
+  <!-- PHASE 2: RATING -->
+  <div class="phase" id="phase-rating">
+    <div class="rating-header">
+      <div class="student-tabs">
+        <button class="tab active-a" id="tab-a" onclick="switchTo('a')">
+          <span class="tab-dot"></span><span id="tab-label-a">Student A</span><span class="check"> ✓</span>
+        </button>
+        <button class="tab" id="tab-b" onclick="switchTo('b')">
+          <span class="tab-dot"></span><span id="tab-label-b">Student B</span><span class="check"> ✓</span>
+        </button>
+      </div>
+      <div class="progress-info" id="progress-info"></div>
+    </div>
+    <div class="legend">
+      <span class="legend-item"><span class="legend-pip" style="background:#1D6B4E"></span>A = Always</span>
+      <span class="legend-item"><span class="legend-pip" style="background:#4A8C3F"></span>O = Often</span>
+      <span class="legend-item"><span class="legend-pip" style="background:#B87A10"></span>S = Sometimes</span>
+      <span class="legend-item"><span class="legend-pip" style="background:#C4402C"></span>R = Rarely</span>
+      <span class="legend-item"><span class="legend-pip" style="background:#C4C0B8"></span>N = Not observed</span>
+    </div>
+    <div id="q-container"></div>
+    <div class="rating-footer">
+      <div class="count-display" id="count-display"></div>
+      <button class="btn-results" onclick="tryResults()">See comparison →</button>
+    </div>
+  </div>
+
+  <!-- PHASE 3: RESULTS -->
+  <div class="phase" id="phase-results">
+    <button class="results-back" onclick="goBack()">← Edit ratings</button>
+    <div class="results-title">Side-by-side profile</div>
+    <div class="score-cards">
+      <div class="score-card card-a">
+        <div class="score-avatar avatar-a" id="res-avatar-a">A</div>
+        <div class="score-name" id="res-name-a">Student A</div>
+        <div class="score-big" id="res-score-a" style="color:var(--green)">—</div>
+        <div class="score-sub">overall readiness</div>
+        <div class="score-not-obs" id="res-not-obs-a"></div>
+      </div>
+      <div class="score-card card-b">
+        <div class="score-avatar avatar-b" id="res-avatar-b">B</div>
+        <div class="score-name" id="res-name-b">Student B</div>
+        <div class="score-big" id="res-score-b" style="color:var(--red)">—</div>
+        <div class="score-sub">overall readiness</div>
+        <div class="score-not-obs" id="res-not-obs-b"></div>
+      </div>
+    </div>
+
+    <div id="insight-area"></div>
+
+    <div class="section-label">By category</div>
+    <div class="cat-bars" id="cat-bars"></div>
+
+    <div class="section-label">Biggest gaps between them</div>
+    <div class="diff-section">
+      <div class="diff-header">
+        <span class="diff-header-badge" id="dh-a" style="background:var(--green-light);color:var(--green)">A</span>
+        <span class="diff-header-badge" id="dh-b" style="background:var(--red-light);color:var(--red)">B</span>
+      </div>
+      <div id="diff-list"></div>
+    </div>
+
+    <div id="shared-low-area"></div>
+
+    <div style="margin-top:1.5rem;">
+      <button class="btn-secondary" onclick="goToReflection()">Continue to reflection →</button>
+    </div>
+  </div>
+
+  <!-- PHASE 4: REFLECTION -->
+  <div class="phase" id="phase-reflection">
+    <button class="results-back" onclick="showPhase('results')">← Back to results</button>
+    <div class="results-title">What does this training give your students?</div>
+
+    <div class="reflection-intro">
+      <p>This training has taken you through the BioTechBuilder curriculum across multiple sessions. <strong>You don't need to have taught every module</strong> — select only the experiences that feel relevant based on where you are in implementation.</p>
+      <p>For each student, identify curriculum elements that you believe would serve them well — then add anything else on your mind in the open box.</p>
+    </div>
+
+    <div class="module-legend">
+      <span class="module-legend-item"><span class="module-badge badge-lab-skills">Lab Skills</span></span>
+      <span class="module-legend-item"><span class="module-badge badge-foundations">Foundations</span></span>
+      <span class="module-legend-item"><span class="module-badge badge-applications">Applications</span></span>
+      <span style="font-size:12px; color:var(--ink-faint); margin-left:4px;">— the module where each activity lives</span>
+    </div>
+
+    <!-- Student A reflection -->
+    <div class="reflection-section" id="reflect-section-a">
+      <div class="reflection-section-header">
+        <div class="reflection-avatar avatar-a" id="ref-avatar-a">A</div>
+        <div class="reflection-name" id="ref-name-a">Student A</div>
+      </div>
+      <div class="reflection-prompt" id="ref-prompt-a">This student is strong. Which BioTechBuilder experiences give them room to go further?</div>
+      <div class="tags-grid" id="tags-a"></div>
+      <textarea class="reflection-textarea" id="textarea-a" placeholder="Something else I'm thinking about for this student..."></textarea>
+    </div>
+
+    <!-- Student B reflection -->
+    <div class="reflection-section" id="reflect-section-b">
+      <div class="reflection-section-header">
+        <div class="reflection-avatar avatar-b" id="ref-avatar-b">B</div>
+        <div class="reflection-name" id="ref-name-b">Student B</div>
+      </div>
+      <div class="reflection-prompt" id="ref-prompt-b">This student needs a foothold. Which BioTechBuilder experiences might give them one?</div>
+      <div class="tags-grid" id="tags-b"></div>
+      <textarea class="reflection-textarea" id="textarea-b" placeholder="Something else I'm thinking about for this student..."></textarea>
+    </div>
+
+    <div class="print-note">
+      This reflection is private — nothing here is submitted or shared. To save a copy, use File → Print → Save as PDF.
+    </div>
+  </div>
+
+</main>
+
+<script>
+const categories = [
+  { name: "Character & ethics", color: "#534AB7", qs: [
+    { id:1, text:"Treat others of all backgrounds with fairness and respect" },
+    { id:3, text:"Demonstrate trustworthiness, honesty, and high personal standards" },
+    { id:4, text:"Take responsibility without blaming others or making excuses" },
+    { id:18, text:"Act with the highest possible standards of ethics and integrity" },
+    { id:22, text:"Exhibit maturity and self-control even under conflict or stress" },
+  ], gapA: "You notice this student owns a contaminated plate — writes it up in the lab notebook, flags it to you, and suggests a redo. In the Handling Hazards case study, they take the \"responsible party\" role seriously.", gapB: "You notice this student's notebook entry quietly omits the contamination, or you hear 'the protocol was wrong' when results don't match expectations. They may avoid the Responding to a Chemical Spill role-play or stay on the edges of it."},
+  { name: "Initiative & work ethic", color: "#1D6B4E", qs: [
+    { id:2, text:"Take initiative to complete tasks with little or no supervision" },
+    { id:8, text:"Consistently meet or exceed goals and expectations" },
+    { id:20, text:"Show high dedication toward doing a good job" },
+    { id:11, text:"Complete work in a disciplined, organized manner" },
+  ], gapA: "You notice this student has the starter culture ready before you finish the instructions and is already checking the protocol. They fill out their Batch Production Record without being reminded.", gapB: "You notice this student is still waiting to be told what to do after the class has begun, stops when the stated task is complete, and needs a prompt to update their lab notebook."},
+  { name: "Mindset & adaptability", color: "#1A5C6B", qs: [
+    { id:6, text:"Approach work with confidence and a positive attitude" },
+    { id:7, text:"Accept feedback without defensiveness and use it to grow" },
+    { id:12, text:"Display a learning orientation — seek out new skills" },
+    { id:17, text:"Remain flexible and adapt to change and unexpected situations" },
+  ], gapA: "You notice this student, when their gel doesn't run cleanly, asks what might have gone wrong and wants to try again — treating the DBTL cycle as a genuine loop rather than a one-shot task.", gapB: "You notice this student shuts down when a Lab Practical result is unexpected, or needs significant prompting to re-engage. Ambiguous outcomes in the Synthetic Biology module feel threatening rather than interesting."},
+  { name: "Thinking & problem solving", color: "#7A4A10", qs: [
+    { id:5, text:"Make decisions and solve problems using sound reasoning" },
+    { id:9, text:"Multi-task well in a fast-paced environment" },
+    { id:13, text:"Attend to detail, resulting in few errors" },
+    { id:15, text:"Carefully follow procedures and instructions" },
+  ], gapA: "You notice this student catches a calculation error in their serial dilution before loading the gel, and cross-references their SOP before each step rather than guessing.", gapB: "You notice this student's Batch Production Record has numbers that don't add up and they didn't catch it, or they skip steps in the miniprep protocol because they seemed repetitive."},
+  { name: "Communication & collaboration", color: "#7B2D4E", qs: [
+    { id:10, text:"Build and maintain strong, positive working relationships" },
+    { id:14, text:"Listen carefully and ask questions without interrupting" },
+    { id:16, text:"Demonstrate a cooperative attitude to achieve common goals" },
+    { id:19, text:"Promptly ask for guidance when needing help" },
+    { id:24, text:"Communicate ideas clearly so others can understand" },
+  ], gapA: "You notice this student checks in when confused about the miniprep steps before proceeding, and listens when a lab partner raises a concern. In Biodesign group work, they make space for others' ideas.", gapB: "You notice this student either goes quiet when stuck or barrels ahead without asking. In the Final Project presentation, they struggle to explain their biotechnology idea clearly to an audience."},
+  { name: "Technology & tools", color: "#3D6B6B", qs: [
+    { id:21, text:"Use basic technology effectively for communication" },
+    { id:23, text:"Display proficiency with computer applications" },
+  ], gapA: "You notice this student navigates the pre-lab quiz portal, references the protocol slide, and completes their lab notebook template without prompting — and uses the bioreactor simulation confidently.", gapB: "You notice this student is still figuring out how to open the pre-lab quiz when the lab has started, or struggles with the hemocytometer simulation because the interface is unfamiliar."},
+];
+
+const scoreMap = { A:3, O:2, S:1, R:0 };
+const labels = { A:"Always", O:"Often", S:"Sometimes", R:"Rarely", N:"Not obs." };
+const opts = ["A","O","S","R","N"];
+let answers = { a:{}, b:{} };
+let current = "a";
+let names = { a:"Student A", b:"Student B" };
+let selectedTags = { a: new Set(), b: new Set() };
+
+// Reflection tags
+const tagsStrong = [
+  { text: "the Final Biodesign Project gives them room to lead and take ownership of an original biotechnology idea", module: "applications" },
+  { text: "writing their own lab protocol in Lab Practical 2 (Making Solutions) requires and rewards genuine initiative", module: "lab-skills" },
+  { text: "the SOP-writing activity in Biomanufacturing makes high standards and self-direction visibly valued", module: "applications" },
+  { text: "the Biodesign IV ethics discussion gives their maturity and reasoning a platform that the whole class benefits from", module: "applications" },
+  { text: "the Design-Build-Test-Learn cycle rewards students who push through ambiguity and iterate on failure", module: "applications" },
+  { text: "Lab Notebook assessment recognizes documentation discipline in a formal, professional way", module: "lab-skills" },
+  { text: "the Lab Practical II forensic mystery (Analyzing DNA) challenges them to apply multiple techniques under pressure", module: "foundations" },
+  { text: "the Bradford Assay and SDS-PAGE sequence (Analyzing Proteins) rewards precision and sustained attention to detail", module: "foundations" },
+];
+const tagsWeak = [
+  { text: "the Lab Safety Equipment Scavenger Hunt is a structured, low-stakes entry point where success is immediate and visible", module: "lab-skills" },
+  { text: "Lab Practicals build genuine confidence over time through repeated practice on a clearly defined skill", module: "lab-skills" },
+  { text: "pre-lab quizzes give a clear purpose for preparation and reduce anxiety about the unexpected", module: "lab-skills" },
+  { text: "the Kool-Aid® Stock Solution lab is concrete and relatable — students can see and connect to the result", module: "lab-skills" },
+  { text: "lab partner structures in bench work give them a reason to ask questions without it feeling like admitting failure", module: "lab-skills" },
+  { text: "the banana-scent Design Cycle (Synthetic Biology) offers a playful, low-stakes entry into open-ended thinking", module: "applications" },
+  { text: "Batch Production Records give a student who struggles with initiative a concrete, step-by-step accountability structure", module: "applications" },
+  { text: "the BioBuilderClub pathway offers a mentor-supported, lower-stakes environment to build the same skills", module: "applications" },
+];
+
+function moduleBadgeHTML(m) {
+  const labels = { 'lab-skills':'Lab Skills', 'foundations':'Foundations', 'applications':'Applications' };
+  return `<span class="module-badge badge-${m}">${labels[m]}</span>`;
+}
+
+function updateAvatar(which) {
+  const val = document.getElementById("name-"+which).value.trim();
+  const el = document.getElementById("init-"+which);
+  el.textContent = val ? val.substring(0,2).toUpperCase() : which.toUpperCase();
+  names[which] = val || ("Student " + which.toUpperCase());
+}
+
+function startRating() {
+  names.a = document.getElementById("name-a").value.trim() || "Student A";
+  names.b = document.getElementById("name-b").value.trim() || "Student B";
+  document.getElementById("tab-label-a").textContent = names.a;
+  document.getElementById("tab-label-b").textContent = names.b;
+  showPhase("rating");
+  current = "a";
+  renderTabs();
+  renderQs();
+}
+
+function showPhase(p) {
+  ["setup","rating","results","reflection"].forEach(id => {
+    document.getElementById("phase-"+id).classList.toggle("visible", id === p);
+  });
+  updateProgress();
+  window.scrollTo(0,0);
+}
+
+function updateProgress() {
+  const rated = Object.keys(answers.a).length + Object.keys(answers.b).length;
+  const pct = Math.round((rated / 50) * 100);
+  document.getElementById("progress-fill").style.width = pct + "%";
+}
+
+function switchTo(which) {
+  current = which;
+  renderTabs();
+  renderQs();
+}
+
+function renderTabs() {
+  const ta = document.getElementById("tab-a");
+  const tb = document.getElementById("tab-b");
+  const doneA = Object.keys(answers.a).length === 25;
+  const doneB = Object.keys(answers.b).length === 25;
+  ta.className = "tab" + (current==="a" ? " active-a" : "") + (doneA ? " done" : "");
+  tb.className = "tab" + (current==="b" ? " active-b" : "") + (doneB ? " done" : "");
+}
+
+function renderQs() {
+  const ans = answers[current];
+  let html = "";
+  categories.forEach(cat => {
+    html += `<div class="cat-label">${cat.name}</div>`;
+    cat.qs.forEach(q => {
+      const btns = opts.map(o => {
+        const sel = ans[q.id]===o ? " s-"+o : "";
+        const title = {A:"Always",O:"Often",S:"Sometimes",R:"Rarely",N:"Not observed"}[o];
+        return `<button class="q-btn${sel}" onclick="select(${q.id},'${o}')" title="${title}">${o}</button>`;
+      }).join("");
+      html += `<div class="q-row"><span class="q-num">${q.id}</span><span class="q-text">${q.text}</span><div class="q-btns">${btns}</div></div>`;
+    });
+  });
+  document.getElementById("q-container").innerHTML = html;
+
+  const ca = Object.keys(answers.a).length;
+  const cb = Object.keys(answers.b).length;
+  const noa = Object.values(answers.a).filter(v=>v==="N").length;
+  const nob = Object.values(answers.b).filter(v=>v==="N").length;
+  let countHTML = `${names.a}: ${ca}/25 rated`;
+  if (noa > 0) countHTML += ` (${noa} not observed)`;
+  countHTML += `<br>${names.b}: ${cb}/25 rated`;
+  if (nob > 0) countHTML += ` (${nob} not observed)`;
+  document.getElementById("count-display").innerHTML = countHTML;
+  document.getElementById("progress-info").textContent = `Rating: ${current==="a" ? names.a : names.b}`;
+  updateProgress();
+}
+
+function select(id, val) {
+  answers[current][id] = val;
+  renderTabs();
+  renderQs();
+}
+
+function goBack() { showPhase("rating"); renderQs(); }
+
+function tryResults() {
+  const ca = Object.keys(answers.a).length;
+  const cb = Object.keys(answers.b).length;
+  if (ca < 15 || cb < 15) {
+    alert(`Please rate at least 15 questions for each student.\n\n${names.a}: ${ca}/25\n${names.b}: ${cb}/25`);
+    return;
+  }
+  buildResults();
+  showPhase("results");
+}
+
+function calcScore(which) {
+  const scored = Object.values(answers[which]).filter(v=>v!=="N").map(v=>scoreMap[v]);
+  if (!scored.length) return 0;
+  return Math.round((scored.reduce((a,b)=>a+b,0)/(scored.length*3))*100);
+}
+
+function buildResults() {
+  const sa = calcScore("a"), sb = calcScore("b");
+  const na = names.a, nb = names.b;
+  const ia = na.substring(0,2).toUpperCase(), ib = nb.substring(0,2).toUpperCase();
+  const noa = Object.values(answers.a).filter(v=>v==="N").length;
+  const nob = Object.values(answers.b).filter(v=>v==="N").length;
+
+  document.getElementById("res-avatar-a").textContent = ia;
+  document.getElementById("res-avatar-b").textContent = ib;
+  document.getElementById("res-name-a").textContent = na;
+  document.getElementById("res-name-b").textContent = nb;
+  document.getElementById("res-score-a").textContent = sa+"%";
+  document.getElementById("res-score-b").textContent = sb+"%";
+  document.getElementById("res-not-obs-a").textContent = noa > 0 ? `${noa} question${noa>1?'s':''} not observed` : "";
+  document.getElementById("res-not-obs-b").textContent = nob > 0 ? `${nob} question${nob>1?'s':''} not observed` : "";
+  document.getElementById("dh-a").textContent = ia;
+  document.getElementById("dh-b").textContent = ib;
+
+  // Category bars + gap panels
+  const barsEl = document.getElementById("cat-bars");
+  barsEl.innerHTML = "";
+  categories.forEach(cat => {
+    const aQs = cat.qs.filter(q => answers.a[q.id] && answers.a[q.id]!=="N");
+    const bQs = cat.qs.filter(q => answers.b[q.id] && answers.b[q.id]!=="N");
+    if (!aQs.length && !bQs.length) return;
+    const ap = aQs.length ? Math.round((aQs.reduce((s,q)=>s+scoreMap[answers.a[q.id]],0)/(aQs.length*3))*100) : 0;
+    const bp = bQs.length ? Math.round((bQs.reduce((s,q)=>s+scoreMap[answers.b[q.id]],0)/(bQs.length*3))*100) : 0;
+    const gap = ap - bp;
+
+    const div = document.createElement("div");
+    div.className = "cat-bar-row";
+    let gapHTML = "";
+    if (gap >= 20) {
+      gapHTML = `<div class="gap-panel">
+        <div class="gap-panel-title">What this gap looks like in your classroom</div>
+        <div class="gap-cols">
+          <div>
+            <div class="gap-col-label" style="color:var(--green)">You notice ${na}…</div>
+            <div class="gap-col-text">${cat.gapA}</div>
+          </div>
+          <div>
+            <div class="gap-col-label" style="color:var(--red)">You notice ${nb}…</div>
+            <div class="gap-col-text">${cat.gapB}</div>
+          </div>
+        </div>
+      </div>`;
+    }
+    div.innerHTML = `
+      <div class="cat-bar-meta">
+        <span class="cat-bar-name">${cat.name}</span>
+        <span class="cat-bar-scores">${na}: ${ap}% · ${nb}: ${bp}%</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${ap}%;background:${cat.color};opacity:0.9"></div></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${bp}%;background:${cat.color};opacity:0.3"></div></div>
+      ${gapHTML}`;
+    barsEl.appendChild(div);
+  });
+
+  // Biggest gaps list
+  const allQs = categories.flatMap(c=>c.qs);
+  const diffs = allQs
+    .filter(q => answers.a[q.id] && answers.b[q.id] && answers.a[q.id]!=="N" && answers.b[q.id]!=="N")
+    .map(q => ({ q, diff: scoreMap[answers.a[q.id]] - scoreMap[answers.b[q.id]] }))
+    .filter(d => d.diff > 0)
+    .sort((x,y) => y.diff - x.diff)
+    .slice(0,7);
+
+  const diffEl = document.getElementById("diff-list");
+  if (diffs.length) {
+    diffEl.innerHTML = diffs.map(d => {
+      const av = answers.a[d.q.id], bv = answers.b[d.q.id];
+      return `<div class="diff-row">
+        <span class="diff-text">${d.q.text}</span>
+        <span class="diff-val val-${av}">${labels[av]}</span>
+        <span class="diff-val val-${bv}">${labels[bv]}</span>
+      </div>`;
+    }).join("");
+  } else {
+    diffEl.innerHTML = `<div class="diff-row"><span class="diff-text" style="color:var(--ink-light)">No significant gaps found between these two students.</span></div>`;
+  }
+
+  // Shared lows
+  const sharedLow = allQs.filter(q =>
+    answers.a[q.id] && answers.b[q.id] &&
+    answers.a[q.id]==="R" && answers.b[q.id]==="R"
+  );
+  const sharedEl = document.getElementById("shared-low-area");
+  if (sharedLow.length >= 2) {
+    sharedEl.innerHTML = `<div class="section-label">Both students score low on</div>
+      <div class="shared-low">
+        <div class="shared-low-title">When even your strongest student rarely demonstrates something, it may point to a curriculum gap — not a student gap.</div>
+        ${sharedLow.map(q=>`<span class="tag-both-low">${q.text}</span>`).join("")}
+      </div>`;
+  } else { sharedEl.innerHTML = ""; }
+
+  // Insight
+  const gap = sa - sb;
+  const insightEl = document.getElementById("insight-area");
+  let html = `<div class="insight-box">`;
+  if (gap >= 30) {
+    html += `<p>There's a <em>significant gap</em> of ${gap} points between these two students. That gap is real — but the more useful question is whether it reflects fixed traits or behaviors your students had more or fewer chances to practice.</p>`;
+  } else if (gap >= 15) {
+    html += `<p>A <em>${gap}-point gap</em> separates these two students. Look at where the divergence is sharpest — those are the behaviors that may be most teachable, not the most fixed.</p>`;
+  } else {
+    html += `<p>The gap between them is <em>smaller than you might expect</em>. Look at where ${nb} actually holds their own — that may tell you something about what your curriculum is already building well.</p>`;
+  }
+  if (sharedLow.length >= 2) {
+    html += `<p>Most importantly: both students score low on ${sharedLow.length} of the same questions. Those aren't individual differences — they're a shared curriculum question.</p>`;
+  }
+  html += "</div>";
+  insightEl.innerHTML = html;
+}
+
+function goToReflection() {
+  buildReflection();
+  showPhase("reflection");
+}
+
+function buildReflection() {
+  const na = names.a, nb = names.b;
+  const ia = na.substring(0,2).toUpperCase(), ib = nb.substring(0,2).toUpperCase();
+
+  document.getElementById("ref-avatar-a").textContent = ia;
+  document.getElementById("ref-avatar-b").textContent = ib;
+  document.getElementById("ref-name-a").textContent = na;
+  document.getElementById("ref-name-b").textContent = nb;
+  document.getElementById("ref-prompt-a").textContent = `${na} is your stronger student. Which BioTechBuilder experiences give them room to go further?`;
+  document.getElementById("ref-prompt-b").textContent = `${nb} needs a foothold. Which BioTechBuilder experiences might give them one?`;
+
+  renderTagGrid("tags-a", tagsStrong, "a");
+  renderTagGrid("tags-b", tagsWeak, "b");
+}
+
+function renderTagGrid(containerId, tagList, which) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = tagList.map((t, i) => {
+    const sel = selectedTags[which].has(i) ? " selected" : "";
+    return `<div class="rtag${sel}" onclick="toggleTag('${which}',${i},this)">
+      <span class="rtag-check">${selectedTags[which].has(i) ? "✓" : "○"}</span>
+      <span class="rtag-body">
+        <span class="rtag-text">...${t.text}</span>
+        ${moduleBadgeHTML(t.module)}
+      </span>
+    </div>`;
+  }).join("");
+}
+
+function toggleTag(which, idx, el) {
+  if (selectedTags[which].has(idx)) {
+    selectedTags[which].delete(idx);
+    el.classList.remove("selected");
+    el.querySelector(".rtag-check").textContent = "○";
+  } else {
+    selectedTags[which].add(idx);
+    el.classList.add("selected");
+    el.querySelector(".rtag-check").textContent = "✓";
+  }
+}
+</script>
+</body>
+</html>
