@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Map the Dependency — Drug Chain Dossier Activity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<style>
+  :root {
+    --teal-900: #04342C;
+    --teal-800: #085041;
+    --teal-700: #0F6E56;
+    --teal-600: #1D9E75;
+    --teal-100: #9FE1CB;
+    --teal-50:  #E1F5EE;
+    --red-50:   #FCEBEB;
+    --red-800:  #A32D2D;
+    --amber-50: #FAEEDA;
+    --amber-800:#633806;
+    --green-50: #EAF3DE;
+    --green-800:#27500A;
+    --blue-50:  #E6F1FB;
+    --blue-800: #0C447C;
+    --gray-50:  #F1EFE8;
+    --gray-200: #B4B2A9;
+    --gray-400: #888780;
+    --white:    #ffffff;
+    --text:     #1a1a1a;
+    --text-muted: #5a5a5a;
+    --border:   #D3D1C7;
+    --bg:       #F8F7F3;
+    --card-bg:  #ffffff;
+    --radius:   10px;
+    --radius-sm: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── TOP BAR ── */
+  .top-bar {
+    background: var(--teal-800);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 52px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.15);
+  }
+  .top-bar-brand {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--teal-100);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+  .top-bar-right {
+    font-size: 12px;
+    color: var(--teal-100);
+    opacity: .7;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-strip {
+    height: 3px;
+    background: rgba(0,0,0,0.08);
+    position: sticky;
+    top: 52px;
+    z-index: 99;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--teal-600);
+    width: 4%;
+    transition: width .4s ease;
+  }
+
+  /* ── LAYOUT ── */
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--teal-800);
+    border-radius: var(--radius);
+    padding: 2rem 2.25rem;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    right: -40px; top: -40px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--teal-100);
+    margin-bottom: .5rem;
+  }
+  .hero-title {
+    font-size: 26px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: .6rem;
+    line-height: 1.2;
+  }
+  .hero-sub {
+    font-size: 14px;
+    color: rgba(255,255,255,0.7);
+    max-width: 560px;
+    line-height: 1.6;
+    margin-bottom: 1.25rem;
+  }
+  .badge-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.12);
+    color: var(--teal-100);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1.1rem;
+  }
+  .step-bubble {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--teal-50);
+    color: var(--teal-800);
+    font-size: 13px;
+    font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .step-bubble.done { background: var(--teal-700); color: white; }
+  .card-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* ── INFO BOX ── */
+  .info-box {
+    background: var(--blue-50);
+    border-left: 3px solid #378ADD;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: .7rem 1rem;
+    font-size: 13px;
+    color: var(--blue-800);
+    line-height: 1.55;
+    margin-bottom: 1rem;
+  }
+  .info-box strong { font-weight: 600; }
+
+  /* ── DRUG TABS ── */
+  .drug-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+  .tab-btn {
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    background: var(--card-bg);
+    color: var(--text-muted);
+    transition: all .15s;
+    font-weight: 500;
+  }
+  .tab-btn:hover { border-color: var(--teal-600); color: var(--teal-700); }
+  .tab-btn.active {
+    background: var(--teal-50);
+    border-color: var(--teal-700);
+    color: var(--teal-800);
+    font-weight: 600;
+  }
+  .drug-context {
+    background: var(--gray-50);
+    border-radius: var(--radius-sm);
+    padding: .85rem 1.1rem;
+    font-size: 13.5px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+  .drug-context strong { color: var(--text); }
+
+  /* ── CHAIN TABLE ── */
+  .chain-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: .6rem;
+  }
+  .chain-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-bottom: 1rem;
+  }
+  .chain-table th {
+    background: var(--teal-700);
+    color: white;
+    font-weight: 600;
+    font-size: 12px;
+    padding: 9px 12px;
+    text-align: left;
+  }
+  .chain-table th:first-child { border-radius: var(--radius-sm) 0 0 0; }
+  .chain-table th:last-child  { border-radius: 0 var(--radius-sm) 0 0; }
+  .chain-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .chain-table td:first-child { border-left: 1px solid var(--border); }
+  .chain-table tr:last-child td { border-bottom: 1px solid var(--border); }
+  .chain-table tr:nth-child(even) td { background: var(--gray-50); }
+  .chain-table td:first-child { color: var(--text-muted); font-size: 12px; font-weight: 600; width: 28px; text-align: center; }
+  .chain-table td:nth-child(2) { font-size: 12px; font-weight: 600; color: var(--text); width: 160px; }
+  .layer-input {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 5px 8px;
+    font-size: 12.5px;
+    font-family: 'DM Sans', sans-serif;
+    background: white;
+    color: var(--text);
+    resize: none;
+    min-height: 36px;
+  }
+  .layer-input:focus { outline: none; border-color: var(--teal-600); }
+  .risk-select {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 5px 8px;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    background: white;
+    color: var(--text);
+  }
+  .risk-select:focus { outline: none; border-color: var(--teal-600); }
+
+  /* ── VULN GRID ── */
+  .vuln-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 1rem;
+  }
+  .vuln-item {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    padding: .65rem .85rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .vuln-item:hover { border-color: var(--teal-600); }
+  .vuln-item input:checked ~ .vuln-label { color: var(--teal-800); font-weight: 500; }
+  .vuln-item:has(input:checked) { background: var(--teal-50); border-color: var(--teal-700); }
+  .vuln-check { width: 15px; height: 15px; accent-color: var(--teal-700); flex-shrink: 0; margin-top: 2px; }
+  .vuln-label { font-size: 13px; line-height: 1.4; color: var(--text-muted); }
+
+  /* ── TEXTAREA ── */
+  .field-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: .4rem;
+  }
+  .finding-area {
+    width: 100%;
+    min-height: 88px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 13.5px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    resize: vertical;
+    line-height: 1.6;
+    background: white;
+  }
+  .finding-area:focus { outline: none; border-color: var(--teal-600); }
+  .finding-area.tall { min-height: 120px; }
+
+  /* ── ARCHETYPE CARDS ── */
+  .archetype-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+  .arch-card {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: .9rem 1rem;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .arch-card:hover { border-color: var(--teal-600); }
+  .arch-card.selected { border-color: var(--teal-700); background: var(--teal-50); }
+  .arch-radio { display: none; }
+  .arch-num {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--teal-700);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .arch-title { font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+  .arch-card.selected .arch-title { color: var(--teal-800); }
+  .arch-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+
+  /* ── CALLOUT ── */
+  .callout-amber {
+    background: var(--amber-50);
+    border-left: 3px solid #BA7517;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: .75rem 1rem;
+    font-size: 13px;
+    color: var(--amber-800);
+    line-height: 1.55;
+    margin-bottom: 1rem;
+  }
+  .callout-amber strong { font-weight: 600; display: block; margin-bottom: 3px; }
+
+  /* ── SUBMIT AREA ── */
+  .submit-card {
+    background: var(--teal-50);
+    border: 1px solid var(--teal-100);
+    border-radius: var(--radius);
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .submit-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 1rem; }
+  .submit-btn {
+    background: var(--teal-800);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 10px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .submit-btn:hover { background: var(--teal-700); }
+  .submit-btn:disabled { opacity: .45; cursor: not-allowed; }
+  .submit-hint { font-size: 12.5px; color: var(--text-muted); }
+  .submit-hint.ready { color: var(--teal-700); font-weight: 500; }
+
+  /* ── OUTPUT DOSSIER ── */
+  #dossier-output {
+    display: none;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem 2.25rem;
+    margin-top: 1.5rem;
+  }
+  #dossier-output h2 { font-size: 18px; font-weight: 600; color: var(--teal-800); margin-bottom: 1.25rem; padding-bottom: .5rem; border-bottom: 2px solid var(--teal-50); }
+  .dossier-section { margin-bottom: 1.25rem; }
+  .dossier-section-title { font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--teal-700); margin-bottom: .5rem; }
+  .dossier-content { font-size: 13.5px; line-height: 1.65; color: var(--text); }
+  .dossier-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: .5rem; }
+  .dossier-table th { background: var(--teal-700); color: white; padding: 7px 10px; text-align: left; font-size: 12px; }
+  .dossier-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .dossier-table tr:nth-child(even) td { background: var(--gray-50); }
+  .pill { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 20px; }
+  .pill-red { background: var(--red-50); color: var(--red-800); }
+  .pill-amber { background: var(--amber-50); color: var(--amber-800); }
+  .pill-green { background: var(--green-50); color: var(--green-800); }
+  .copy-btn {
+    background: var(--gray-50);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 7px 16px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-top: .75rem;
+    color: var(--text);
+  }
+  .copy-btn:hover { background: var(--border); }
+  .print-btn {
+    background: var(--teal-700);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 7px 16px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-top: .75rem;
+  }
+  .reset-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 7px 16px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    color: var(--text-muted);
+    margin-top: .75rem;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--gray-400);
+    padding: 2rem 0 1rem;
+  }
+  .footer a { color: var(--teal-700); text-decoration: none; }
+
+  @media (max-width: 600px) {
+    .archetype-grid { grid-template-columns: 1fr; }
+    .vuln-grid { grid-template-columns: 1fr; }
+    .chain-table { font-size: 11.5px; }
+    .page { padding: 1.5rem 1rem 3rem; }
+  }
+
+  @media print {
+    .top-bar, .progress-strip, .hero, .card, .submit-card { break-inside: avoid; }
+    body { background: white; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <span class="top-bar-brand">BioTechBuilder · Bioliteracy Activity 6</span>
+  <span class="top-bar-right">Map the Dependency</span>
+</div>
+<div class="progress-strip"><div class="progress-fill" id="progress"></div></div>
+
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow">Activity 6 of 10 · Bioliteracy in Action</div>
+    <div class="hero-title">Map the dependency</div>
+    <div class="hero-sub">Trace a common medicine back through its supply chain. Document where it comes from, flag the chokepoints, and explain why it matters for national security. Submit your Drug Chain Dossier when complete.</div>
+    <div class="badge-row">
+      <span class="badge"><i class="ti ti-flask" aria-hidden="true"></i> Apply lab &amp; data skills</span>
+      <span class="badge"><i class="ti ti-search" aria-hidden="true"></i> Evaluate biotech outputs</span>
+      <span class="badge"><i class="ti ti-shield" aria-hidden="true"></i> National security connection</span>
+    </div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="card" id="card-1">
+    <div class="card-header">
+      <div class="step-bubble" id="bubble-1">1</div>
+      <div class="card-title">Choose your medicine to investigate</div>
+    </div>
+    <div class="info-box">
+      <strong>Data sources you'll use:</strong> Each of these medicines has real supply chain data in the FDA Orange Book, Congressional Research Service reports on pharmaceutical supply chains, and <em>The Pharma Chokepoint</em> (CFR, 2025). Pick one and stick with it through all steps.
+    </div>
+    <div class="drug-tabs">
+      <button class="tab-btn active" onclick="selectDrug(this,'ibuprofen')">Ibuprofen</button>
+      <button class="tab-btn" onclick="selectDrug(this,'amoxicillin')">Amoxicillin</button>
+      <button class="tab-btn" onclick="selectDrug(this,'warfarin')">Warfarin</button>
+      <button class="tab-btn" onclick="selectDrug(this,'heparin')">Heparin</button>
+      <button class="tab-btn" onclick="selectDrug(this,'azithromycin')">Azithromycin</button>
+    </div>
+    <div class="drug-context" id="drug-context">
+      <strong>Ibuprofen</strong> — A widely used pain reliever and anti-inflammatory. Over 40 million Americans take ibuprofen regularly. The U.S. imports most of its ibuprofen API (active pharmaceutical ingredient) from China and a small number of European producers.
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="card" id="card-2">
+    <div class="card-header">
+      <div class="step-bubble" id="bubble-2">2</div>
+      <div class="card-title">Map the supply chain layers</div>
+    </div>
+    <div class="info-box">
+      <strong>How to fill this in:</strong> For each layer, research where production happens and what would happen if it were disrupted. Use the FDA Orange Book, USP Medicine Supply Map, CRS reports, and <em>The Pharma Chokepoint</em> report as your primary sources.
+    </div>
+    <div class="chain-label">Supply chain layers — fill in each row</div>
+    <table class="chain-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Layer</th>
+          <th>Where is it made? (country/company)</th>
+          <th>Risk if disrupted</th>
+          <th>Risk level</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>Key Starting Materials (KSMs) — raw chemical inputs</td>
+          <td><input class="layer-input" type="text" id="loc1" placeholder="e.g. China (Shandong province)" oninput="tick()"></td>
+          <td><input class="layer-input" type="text" id="risk1" placeholder="e.g. No domestic alternative" oninput="tick()"></td>
+          <td><select class="risk-select" id="flag1" onchange="tick()"><option value="">— select —</option><option value="HIGH">🔴 High</option><option value="MEDIUM">🟡 Medium</option><option value="LOW">🟢 Low</option></select></td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Active Pharmaceutical Ingredient (API) — the medicine itself</td>
+          <td><input class="layer-input" type="text" id="loc2" placeholder="e.g. China, India" oninput="tick()"></td>
+          <td><input class="layer-input" type="text" id="risk2" placeholder="e.g. U.S. has ~2 API makers" oninput="tick()"></td>
+          <td><select class="risk-select" id="flag2" onchange="tick()"><option value="">— select —</option><option value="HIGH">🔴 High</option><option value="MEDIUM">🟡 Medium</option><option value="LOW">🟢 Low</option></select></td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>Finished dose manufacturing — pills, injections, or infusions</td>
+          <td><input class="layer-input" type="text" id="loc3" placeholder="e.g. India, U.S., Europe" oninput="tick()"></td>
+          <td><input class="layer-input" type="text" id="risk3" placeholder="e.g. More diversified here" oninput="tick()"></td>
+          <td><select class="risk-select" id="flag3" onchange="tick()"><option value="">— select —</option><option value="HIGH">🔴 High</option><option value="MEDIUM">🟡 Medium</option><option value="LOW">🟢 Low</option></select></td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>Distribution &amp; logistics — getting it to patients</td>
+          <td><input class="layer-input" type="text" id="loc4" placeholder="e.g. U.S. distributors" oninput="tick()"></td>
+          <td><input class="layer-input" type="text" id="risk4" placeholder="e.g. Port delays = shortages" oninput="tick()"></td>
+          <td><select class="risk-select" id="flag4" onchange="tick()"><option value="">— select —</option><option value="HIGH">🔴 High</option><option value="MEDIUM">🟡 Medium</option><option value="LOW">🟢 Low</option></select></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="card" id="card-3">
+    <div class="card-header">
+      <div class="step-bubble" id="bubble-3">3</div>
+      <div class="card-title">Identify single points of failure</div>
+    </div>
+    <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:1rem;line-height:1.55">A single point of failure (SPOF) is where one country, company, or facility controls a step with no backup. Check all that apply to your medicine — then describe the most critical one.</p>
+    <div class="vuln-grid">
+      <label class="vuln-item"><input type="checkbox" class="vuln-check" onchange="tick()"><span class="vuln-label">One country produces &gt;70% of a key ingredient</span></label>
+      <label class="vuln-item"><input type="checkbox" class="vuln-check" onchange="tick()"><span class="vuln-label">Only 1–2 manufacturers make the API globally</span></label>
+      <label class="vuln-item"><input type="checkbox" class="vuln-check" onchange="tick()"><span class="vuln-label">No strategic reserve exists for this medicine</span></label>
+      <label class="vuln-item"><input type="checkbox" class="vuln-check" onchange="tick()"><span class="vuln-label">A state-linked company controls a key step</span></label>
+      <label class="vuln-item"><input type="checkbox" class="vuln-check" onchange="tick()"><span class="vuln-label">U.S. has no domestic production of this API</span></label>
+      <label class="vuln-item"><input type="checkbox" class="vuln-check" onchange="tick()"><span class="vuln-label">Disruption would affect ICU or emergency care</span></label>
+    </div>
+    <div class="field-label">Describe the most critical chokepoint you found</div>
+    <textarea class="finding-area" id="spof-desc" placeholder="In 1–2 sentences: What is the single most dangerous point of failure, and what would a supply disruption actually look like?" oninput="tick()"></textarea>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="card" id="card-4">
+    <div class="card-header">
+      <div class="step-bubble" id="bubble-4">4</div>
+      <div class="card-title">Tag the NSCEB archetype</div>
+    </div>
+    <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:1rem;line-height:1.55">The National Security Commission on Emerging Biotechnology and <em>The Pharma Chokepoint</em> report describe three types of dependency. Which best fits your medicine? Choose the primary one, then explain why.</p>
+    <div class="archetype-grid">
+      <label class="arch-card" id="arch-1" onclick="selectArch(1)">
+        <input type="radio" name="archetype" class="arch-radio" value="upstream">
+        <div class="arch-num">Archetype 1</div>
+        <div class="arch-title">Upstream dependence</div>
+        <div class="arch-sub">U.S. relies on China for raw chemicals or APIs with no domestic alternative — like antibiotics, blood thinners, or ER drugs.</div>
+      </label>
+      <label class="arch-card" id="arch-2" onclick="selectArch(2)">
+        <input type="radio" name="archetype" class="arch-radio" value="displacement">
+        <div class="arch-num">Archetype 2</div>
+        <div class="arch-title">Competitive displacement</div>
+        <div class="arch-sub">China has taken over key R&amp;D or manufacturing capacity that the U.S. has lost — like biologics or clinical trial infrastructure.</div>
+      </label>
+      <label class="arch-card" id="arch-3" onclick="selectArch(3)">
+        <input type="radio" name="archetype" class="arch-radio" value="infrastructure">
+        <div class="arch-num">Archetype 3</div>
+        <div class="arch-title">Infrastructure control</div>
+        <div class="arch-sub">China controls the research or data infrastructure underlying future pharmaceutical innovation — like DNA synthesis or AI-driven drug platforms.</div>
+      </label>
+    </div>
+    <div class="field-label">Explain your archetype choice in 1–2 sentences</div>
+    <textarea class="finding-area" id="arch-explain" placeholder="Why does this archetype fit? What specific feature of the supply chain makes it this category, not another?" oninput="tick()"></textarea>
+  </div>
+
+  <!-- STEP 5 -->
+  <div class="card" id="card-5">
+    <div class="card-header">
+      <div class="step-bubble" id="bubble-5">5</div>
+      <div class="card-title">Make the national security connection</div>
+    </div>
+    <div class="callout-amber">
+      <strong><i class="ti ti-alert-triangle" aria-hidden="true"></i> Thinking prompt</strong>
+      What could an adversary do with this leverage? Who would be harmed, and how fast? What scenario would force a political choice between national security and public health?
+    </div>
+    <div style="margin-bottom:1rem">
+      <div class="field-label">Your national security argument</div>
+      <textarea class="finding-area tall" id="natsec" placeholder="Write 3–5 sentences connecting your supply chain findings to U.S. national security. Use at least one specific fact from your investigation — a country, a percentage, a medicine name, a real historical event." oninput="tick()"></textarea>
+    </div>
+    <div class="field-label">Proposed solution</div>
+    <textarea class="finding-area" id="solution" placeholder="What is one concrete step the U.S. could take? Ground it in what you found — e.g. a strategic reserve, an allied production agreement, a domestic manufacturing investment. Match your solution to your archetype." oninput="tick()"></textarea>
+  </div>
+
+  <!-- SUBMIT -->
+  <div class="submit-card">
+    <div class="card-header" style="margin-bottom:.5rem">
+      <div class="step-bubble done">✓</div>
+      <div class="card-title">Generate your Drug Chain Dossier</div>
+    </div>
+    <p style="font-size:13.5px;color:var(--text-muted);line-height:1.55">When all five steps are complete, your dossier will be assembled below as a formatted one-page brief — the format policy analysts actually use. You can copy or print it to submit.</p>
+    <div class="submit-row">
+      <button class="submit-btn" id="submit-btn" onclick="buildDossier()" disabled>Generate dossier</button>
+      <span class="submit-hint" id="submit-hint">Complete steps 2–5 to unlock</span>
+    </div>
+  </div>
+
+  <!-- DOSSIER OUTPUT -->
+  <div id="dossier-output">
+    <h2><i class="ti ti-file-description" aria-hidden="true"></i> Drug Chain Dossier</h2>
+    <div id="dossier-body"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;border-top:1px solid var(--border);margin-top:1.5rem;padding-top:1rem">
+      <button class="print-btn" onclick="window.print()"><i class="ti ti-printer" aria-hidden="true"></i> Print / Save as PDF</button>
+      <button class="copy-btn" onclick="copyDossier()"><i class="ti ti-copy" aria-hidden="true"></i> Copy as text</button>
+      <button class="reset-btn" onclick="resetForm()"><i class="ti ti-refresh" aria-hidden="true"></i> Start over</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    BioTechBuilder · Bioliteracy Activity 6 &nbsp;·&nbsp;
+    Based on <a href="https://www.biotech.senate.gov/final-report/chapters/executive-summary/" target="_blank">NSCEB Final Report</a> and
+    <a href="https://www.cfr.org" target="_blank">CFR Pharma Chokepoint Report</a> (2025)
+  </div>
+
+</div><!-- /page -->
+
+<script>
+const drugData = {
+  ibuprofen: {
+    name: "Ibuprofen",
+    desc: "A widely used pain reliever and anti-inflammatory. Over 40 million Americans take ibuprofen regularly. The U.S. imports most of its ibuprofen API (active pharmaceutical ingredient) from China and a small number of European producers."
+  },
+  amoxicillin: {
+    name: "Amoxicillin",
+    desc: "One of the most-prescribed antibiotics in the U.S. Almost all of the active ingredient is manufactured in China or India, with key chemical precursors coming almost exclusively from Chinese factories. A disruption would affect the treatment of common bacterial infections, pneumonia, and strep throat."
+  },
+  warfarin: {
+    name: "Warfarin",
+    desc: "A blood thinner used by millions of Americans with heart conditions and clotting disorders. Its API production is concentrated in China and a small number of Indian facilities. Any disruption could directly affect stroke prevention and cardiac care within weeks."
+  },
+  heparin: {
+    name: "Heparin",
+    desc: "A fast-acting blood thinner used in surgeries, dialysis, and ICUs. Critically, the raw material (porcine intestinal mucosa) is largely sourced from Chinese slaughterhouses. A 2008 contamination crisis — when counterfeit ingredients killed 81 Americans — showed exactly how fragile this supply chain is."
+  },
+  azithromycin: {
+    name: "Azithromycin (Z-Pack)",
+    desc: "A common antibiotic used for respiratory infections. During COVID-19, it was in unusually high demand. Its API is largely produced in China and India, with little domestic U.S. manufacturing capacity remaining after decades of offshoring."
+  }
+};
+
+let selectedDrug = 'ibuprofen';
+let selectedArch = null;
+
+function selectDrug(btn, drug) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedDrug = drug;
+  const d = drugData[drug];
+  document.getElementById('drug-context').innerHTML = `<strong>${d.name}</strong> — ${d.desc}`;
+  tick();
+}
+
+function selectArch(n) {
+  selectedArch = n;
+  [1,2,3].forEach(i => document.getElementById('arch-'+i).classList.remove('selected'));
+  document.getElementById('arch-'+n).classList.add('selected');
+  tick();
+}
+
+function val(id) {
+  const el = document.getElementById(id);
+  return el ? el.value.trim() : '';
+}
+
+function tick() {
+  let score = 5;
+  const textFields = ['loc1','loc2','loc3','loc4','risk1','risk2','risk3','risk4','spof-desc','arch-explain','natsec','solution'];
+  textFields.forEach(id => { if(val(id).length > 10) score += 7; });
+  ['flag1','flag2','flag3','flag4'].forEach(id => { if(val(id)) score += 3; });
+  const checks = document.querySelectorAll('.vuln-check:checked').length;
+  if(checks > 0) score += 8;
+  if(selectedArch) score += 5;
+  score = Math.min(score, 100);
+
+  document.getElementById('progress').style.width = score + '%';
+
+  const btn = document.getElementById('submit-btn');
+  const hint = document.getElementById('submit-hint');
+  if(score >= 65) {
+    btn.disabled = false;
+    hint.textContent = score + '% complete — ready to generate';
+    hint.className = 'submit-hint ready';
+  } else {
+    btn.disabled = true;
+    hint.textContent = `${score}% complete — keep filling in steps 2–5`;
+    hint.className = 'submit-hint';
+  }
+
+  // Step bubbles
+  const s2 = val('loc1') && val('loc2') && val('risk1') && val('risk2');
+  const s3 = val('spof-desc') && document.querySelectorAll('.vuln-check:checked').length > 0;
+  const s4 = selectedArch && val('arch-explain');
+  const s5 = val('natsec') && val('solution');
+
+  if(s2) document.getElementById('bubble-2').classList.add('done');
+  else document.getElementById('bubble-2').classList.remove('done');
+  if(s3) document.getElementById('bubble-3').classList.add('done');
+  else document.getElementById('bubble-3').classList.remove('done');
+  if(s4) document.getElementById('bubble-4').classList.add('done');
+  else document.getElementById('bubble-4').classList.remove('done');
+  if(s5) document.getElementById('bubble-5').classList.add('done');
+  else document.getElementById('bubble-5').classList.remove('done');
+}
+
+const archetypeNames = ['','Archetype 1: Upstream Dependence','Archetype 2: Competitive Displacement','Archetype 3: Infrastructure Control'];
+const riskColors = { 'HIGH': 'pill-red', 'MEDIUM': 'pill-amber', 'LOW': 'pill-green' };
+const layerNames = ['Key Starting Materials (KSMs)','Active Pharmaceutical Ingredient (API)','Finished dose manufacturing','Distribution & logistics'];
+
+function buildDossier() {
+  const drug = drugData[selectedDrug];
+  const checks = Array.from(document.querySelectorAll('.vuln-check:checked')).map(c => c.closest('.vuln-item').querySelector('.vuln-label').textContent);
+  const rows = [1,2,3,4].map(i => {
+    const flag = val('flag'+i);
+    const pill = flag ? `<span class="pill ${riskColors[flag]||''}">${flag}</span>` : '—';
+    return `<tr><td>${layerNames[i-1]}</td><td>${val('loc'+i)||'—'}</td><td>${val('risk'+i)||'—'}</td><td>${pill}</td></tr>`;
+  }).join('');
+
+  document.getElementById('dossier-body').innerHTML = `
+    <div style="background:var(--teal-800);color:white;border-radius:var(--radius);padding:1.25rem 1.5rem;margin-bottom:1.25rem">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.09em;color:var(--teal-100);text-transform:uppercase;margin-bottom:4px">Drug Chain Dossier · Bioliteracy Activity 6</div>
+      <div style="font-size:20px;font-weight:700;margin-bottom:4px">${drug.name}</div>
+      <div style="font-size:13px;color:rgba(255,255,255,.7)">${drug.desc}</div>
+    </div>
+
+    <div class="dossier-section">
+      <div class="dossier-section-title">Section 1 — Supply Chain Map</div>
+      <table class="dossier-table">
+        <thead><tr><th>Layer</th><th>Where made</th><th>Risk if disrupted</th><th>Risk level</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+
+    <div class="dossier-section">
+      <div class="dossier-section-title">Section 2 — Single Points of Failure</div>
+      <div class="dossier-content">
+        ${checks.length > 0 ? '<strong>Failure points identified:</strong><ul style="margin:.4rem 0 .6rem 1.2rem;line-height:1.8">'+checks.map(c=>`<li>${c}</li>`).join('')+'</ul>' : ''}
+        <div style="background:var(--amber-50);border-left:3px solid #BA7517;border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:.65rem .9rem;font-size:13px;color:var(--amber-800);margin-top:.5rem">
+          <strong>Most critical chokepoint:</strong> ${val('spof-desc')||'—'}
+        </div>
+      </div>
+    </div>
+
+    <div class="dossier-section">
+      <div class="dossier-section-title">Section 3 — NSCEB Archetype Tag</div>
+      <div class="dossier-content">
+        <div style="display:inline-block;background:var(--teal-50);border:1.5px solid var(--teal-700);border-radius:var(--radius-sm);padding:4px 14px;font-size:13px;font-weight:700;color:var(--teal-800);margin-bottom:.6rem">${selectedArch ? archetypeNames[selectedArch] : '—'}</div>
+        <div>${val('arch-explain')||'—'}</div>
+      </div>
+    </div>
+
+    <div class="dossier-section">
+      <div class="dossier-section-title">Section 4 — National Security Argument</div>
+      <div class="dossier-content" style="margin-bottom:.85rem">${val('natsec')||'—'}</div>
+      <div style="background:var(--blue-50);border-left:3px solid #378ADD;border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:.65rem .9rem;font-size:13px;color:var(--blue-800)">
+        <strong>Proposed solution:</strong> ${val('solution')||'—'}
+      </div>
+    </div>
+  `;
+
+  document.getElementById('dossier-output').style.display = 'block';
+  document.getElementById('dossier-output').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function copyDossier() {
+  const drug = drugData[selectedDrug];
+  const checks = Array.from(document.querySelectorAll('.vuln-check:checked')).map(c => c.closest('.vuln-item').querySelector('.vuln-label').textContent);
+  const text = `DRUG CHAIN DOSSIER — ${drug.name.toUpperCase()}
+BioTechBuilder · Bioliteracy Activity 6
+
+SECTION 1 — SUPPLY CHAIN MAP
+Layer 1 (KSMs): ${val('loc1')} | Risk: ${val('risk1')} | Level: ${val('flag1')}
+Layer 2 (API): ${val('loc2')} | Risk: ${val('risk2')} | Level: ${val('flag2')}
+Layer 3 (Finished dose): ${val('loc3')} | Risk: ${val('risk3')} | Level: ${val('flag3')}
+Layer 4 (Distribution): ${val('loc4')} | Risk: ${val('risk4')} | Level: ${val('flag4')}
+
+SECTION 2 — SINGLE POINTS OF FAILURE
+Failure points: ${checks.join('; ') || 'None checked'}
+Most critical chokepoint: ${val('spof-desc')}
+
+SECTION 3 — NSCEB ARCHETYPE
+${selectedArch ? archetypeNames[selectedArch] : 'Not tagged'}
+${val('arch-explain')}
+
+SECTION 4 — NATIONAL SECURITY ARGUMENT
+${val('natsec')}
+
+Proposed solution: ${val('solution')}`;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.innerHTML = '<i class="ti ti-check" aria-hidden="true"></i> Copied!';
+    setTimeout(() => btn.innerHTML = '<i class="ti ti-copy" aria-hidden="true"></i> Copy as text', 2000);
+  });
+}
+
+function resetForm() {
+  if(!confirm('Start over? Your work will be cleared.')) return;
+  document.querySelectorAll('input[type=text], textarea, select').forEach(el => el.value = '');
+  document.querySelectorAll('.vuln-check').forEach(el => el.checked = false);
+  document.querySelectorAll('.arch-card').forEach(el => el.classList.remove('selected'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.querySelector('.tab-btn').classList.add('active');
+  selectedDrug = 'ibuprofen';
+  selectedArch = null;
+  document.getElementById('drug-context').innerHTML = `<strong>Ibuprofen</strong> — ${drugData.ibuprofen.desc}`;
+  document.getElementById('dossier-output').style.display = 'none';
+  [1,2,3,4,5].forEach(i => document.getElementById('bubble-'+i)?.classList.remove('done'));
+  tick();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+tick();
+</script>
+</body>
+</html>
